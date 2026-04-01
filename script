@@ -1,0 +1,136 @@
+local Player = game.Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local Root = Character:WaitForChild("HumanoidRootPart")
+
+local function AutoFarm()
+    while true do
+        -- Tìm quái vật gần nhất
+        local nearestEnemy = nil
+        local nearestDistance = math.huge
+
+        for _, enemy in pairs(game.Workspace.Enemies:GetChildren()) do
+            if enemy:FindFirstChild("Humanoid") and enemy.Humanoid.Health > 0 then
+                local distance = (Root.Position - enemy.PrimaryPart.Position).Magnitude
+                if distance  0 do
+                Character:SetPrimaryPartCFrame(CFrame.new(nearestEnemy.PrimaryPart.Position))
+                wait(0.05)
+            end
+        end
+
+        wait(0.5)
+    end
+end
+
+local function AutoCollectFruits()
+    while true do
+        for _, fruit in pairs(game.Workspace:GetChildren()) do
+            if fruit.Name:find("Fruit") and fruit:IsA("Part") then
+                -- Teleport đến fruit
+                Root.CFrame = fruit.CFrame
+                wait(0.3)
+
+                -- "Thu thập" fruit bằng cách destroy nó
+                fruit:Destroy()
+
+                -- Tăng điểm fruit trong inventory (giả lập)
+                _G.FruitCount = (_G.FruitCount or 0) + 1
+            end
+        end
+
+        wait(2)
+    end
+end
+
+local function InfiniteStats()
+    -- Vô hiệu hóa giới hạn stats
+    Humanoid.MaxHealth = math.huge
+    Humanoid.Health = math.huge
+
+    -- Tăng stats vô hạn
+    local stats = {"WalkSpeed", "JumpPower"}
+    for _, stat in pairs(stats) do
+        if Humanoid[stat] then
+            Humanoid[stat] = 1000
+        end
+    end
+
+    -- Bật fly mode
+    local BodyVelocity = Instance.new("BodyVelocity")
+    BodyVelocity.Velocity = Vector3.new(0, 50, 0)
+    BodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+    BodyVelocity.Parent = Root
+
+    -- Bật no clip
+    for _, part in pairs(Character:GetChildren()) do
+        if part:IsA("BasePart") then
+            part.CanCollide = false
+        end
+    end
+end
+
+local function AutoCompleteQuests()
+    while true do
+        -- Giả lập hoàn thành quest bằng cách trigger sự kiện
+        for _, quest in pairs(game:GetService("ReplicatedStorage").Quests:GetChildren()) do
+            firetouchinterest(Root, quest, 0)
+            firetouchinterest(Root, quest, 1)
+            wait(0.5)
+
+            -- Tăng reward (giả lập)
+            _G.Money = (_G.Money or 0) + 5000
+            _G.Exp = (_G.Exp or 0) + 1000
+        end
+
+        wait(5)
+    end
+end
+
+local function TeleportToIslands()
+    -- Teleport đến tất cả islands quan trọng
+    local islands = {
+        Vector3.new(100, 50, 200),
+        Vector3.new(-150, 30, 300),
+        Vector3.new(200, 80, -100)
+    }
+
+    for _, pos in pairs(islands) do
+        Root.CFrame = CFrame.new(pos)
+        wait(1)
+    end
+end
+
+-- Chạy tất cả chức năng
+spawn(AutoFarm)
+spawn(AutoCollectFruits)
+spawn(AutoCompleteQuests)
+InfiniteStats()
+TeleportToIslands()
+
+-- UI để kiểm soát script
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = Player.PlayerGui
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 300, 0, 400)
+Frame.Position = UDim2.new(0, 10, 0, 10)
+Frame.BackgroundColor3 = Color3.new(0, 0, 0)
+Frame.Parent = ScreenGui
+
+local Title = Instance.new("TextLabel")
+Title.Text = "Blox Fruit Ultimate Hack"
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Parent = Frame
+
+-- Hiển thị stats hack
+local StatsLabel = Instance.new("TextLabel")
+StatsLabel.Text = "Fruits: " .. (_G.FruitCount or 0) .. "\nMoney: " .. (_G.Money or 0) .. "\nExp: " .. (_G.Exp or 0)
+StatsLabel.Size = UDim2.new(1, 0, 0, 100)
+StatsLabel.Position = UDim2.new(0, 0, 0, 40)
+StatsLabel.Parent = Frame
+
+-- Update stats liên tục
+while true do
+    StatsLabel.Text = "Fruits: " .. (_G.FruitCount or 0) .. "\nMoney: " .. (_G.Money or 0) .. "\nExp: " .. (_G.Exp or 0)
+    wait(1)
+end
